@@ -1,0 +1,713 @@
+<!-- 
+设置: 头像在190行设置,联系方式在276行设置,社交媒体在308行设置
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知栖小筑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6366f1',
+            secondary: '#8b5cf6',
+            accent: '#10b981',
+            light: '#f3f4f6',
+            dark: '#121826',
+            darkLight: '#1e293b'
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 拟态设计基础样式 */
+      .neumorphic {
+        box-shadow: 9px 9px 16px rgba(163, 177, 198, 0.6),
+                    -9px -9px 16px rgba(255, 255, 255, 0.5);
+      }
+      .neumorphic-inset {
+        box-shadow: inset 5px 5px 10px rgba(163, 177, 198, 0.6),
+                    inset -5px -5px 10px rgba(255, 255, 255, 0.5);
+      }
+      .neumorphic-btn {
+        box-shadow: 5px 5px 10px rgba(163, 177, 198, 0.6),
+                    -5px -5px 10px rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+      }
+      
+      /* 按钮交互效果 */
+      .neumorphic-btn:hover {
+        transform: translateY(-2px);
+      }
+      .neumorphic-btn:active {
+        box-shadow: inset 5px 5px 10px rgba(163, 177, 198, 0.6),
+                    inset -5px -5px 10px rgba(255, 255, 255, 0.5);
+        transform: translateY(0);
+      }
+      
+      /* 自定义动画 */
+      .float {
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+        100% { transform: translateY(0px); }
+      }
+      
+      .pulse {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+      
+      .slide-in {
+        animation: slideIn 0.8s ease forwards;
+        opacity: 0;
+      }
+      @keyframes slideIn {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      
+      .fade-in {
+        animation: fadeIn 1s ease forwards;
+        opacity: 0;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      
+      /* 进度条动画 */
+      .progress-animation {
+        transition: width 1.5s ease-in-out;
+      }
+      
+      /* 滚动条样式 */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      
+      ::-webkit-scrollbar-thumb {
+        background: rgba(156, 163, 175, 0.5);
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(156, 163, 175, 0.8);
+      }
+      
+    }
+  </style>
+</head>
+
+<body class="bg-light font-inter text-dark min-h-screen relative">
+  
+  <!-- 导航栏 -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="neumorphic rounded-full px-4 py-2 text-primary font-semibold">
+        <span class="text-lg">Hello</span>
+
+      </div>
+      
+      <div class="hidden md:flex items-center space-x-6">
+        <a href="#about" class="neumorphic-btn rounded-full px-5 py-2 text-sm hover:text-primary transition-colors">关于我</a>
+        <a href="#contact" class="neumorphic-btn rounded-full px-5 py-2 text-sm hover:text-primary transition-colors">联系方式</a>
+
+        <a href="#messages" class="neumorphic-btn rounded-full px-5 py-2 text-sm hover:text-primary transition-colors">留言板</a>
+      </div>
+      
+      <div class="flex items-center md:hidden space-x-3">
+        <button id="mobile-menu-btn" class="neumorphic-btn rounded-full p-3">
+          <i class="fa fa-bars"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- 移动端菜单 -->
+    <div id="mobile-menu" class="hidden md:hidden absolute top-16 left-0 right-0 mx-6 bg-light dark:bg-darkLight rounded-2xl neumorphic p-6 z-50">
+      <div class="flex flex-col space-y-4">
+        <a href="#about" class="px-4 py-2 rounded-xl hover:bg-primary/5 transition-colors">关于我</a>
+        <a href="#contact" class="px-4 py-2 rounded-xl hover:bg-primary/5 transition-colors">联系方式</a>
+
+        <a href="#messages" class="px-4 py-2 rounded-xl hover:bg-primary/5 transition-colors">留言板</a>
+      </div>
+    </div>
+  </nav>
+
+
+
+  <!-- 主内容区 -->
+  <main class="pt-32 pb-20 px-6 md:px-12 relative z-10 md:mr-20">
+    <div class="max-w-7xl mx-auto">
+      <!-- 欢迎区域 -->
+      <section class="mb-20">
+        <div class="flex flex-col md:flex-row items-center gap-10">
+          <div class="w-full md:w-1/2 order-2 md:order-1">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-4 slide-in" style="animation-delay: 0.1s">
+              你好，我是 <span class="text-primary">芝麻</span>
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-lg slide-in" style="animation-delay: 0.3s">
+              欢迎来到我的个人主页，这里展示了我的日常和喜好。希望你能在这里找到一些有趣的东西。
+            </p>
+            <div class="flex flex-wrap gap-4 slide-in" style="animation-delay: 0.5s">
+              <a href="#contact" class="neumorphic-btn rounded-full px-8 py-3 font-medium text-primary">
+                联系我
+              </a>
+                   </button>
+            </div>
+          </div>
+          
+          <div class="w-full md:w-1/2 order-1 md:order-2 flex justify-center">
+            <div class="relative">
+              <!-- 头像 -->
+              <div class="w-64 h-64 md:w-80 md:h-80 rounded-full neumorphic p-3 float">
+                <img src="http://q.qlogo.cn/headimg_dl?dst_uin=193063440&spec=640&img_type=jpg" alt="个人头像" class="w-full h-full object-cover rounded-full">
+              </div>
+              
+              <!-- 装饰元素 -->
+              <div class="absolute -bottom-4 -left-4 w-20 h-20 rounded-full neumorphic bg-light dark:bg-darkLight flex items-center justify-center text-primary pulse">
+                <i class="fa fa-heart text-2xl"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 时钟区域 -->
+      <section class="mb-20">
+        <div class="neumorphic rounded-3xl p-8 md:p-12">
+          <h2 class="text-2xl md:text-3xl font-semibold mb-6 text-center">当前时间</h2>
+          <div class="flex flex-col items-center">
+            <div id="clock" class="text-4xl md:text-6xl font-light mb-4 tracking-wider">
+              00:00:00
+            </div>
+            <div id="date" class="text-gray-500 dark:text-gray-400 text-lg">
+              星期一, 2023年1月1日
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 关于我 -->
+      <section id="about" class="mb-20">
+        <h2 class="text-2xl md:text-3xl font-semibold mb-10 text-center">关于我</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="neumorphic rounded-3xl p-8 hover:translate-y-[-5px] transition-transform duration-300">
+            <h3 class="text-xl font-medium mb-4 flex items-center">
+              <i class="fa fa-user-circle text-primary mr-3"></i>
+              个人简介
+            </h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-3">
+              我是一名热爱生活的设计师，喜欢探索新的事物和技术。我相信美的东西能够带给人力量和快乐。
+            </p>
+            <p class="text-gray-600 dark:text-gray-300">
+              平时喜欢听音乐、看电影和旅行，这些爱好也常常给我的设计带来灵感。
+            </p>
+          </div>
+          
+          <div class="neumorphic rounded-3xl p-8 hover:translate-y-[-5px] transition-transform duration-300">
+            <h3 class="text-xl font-medium mb-4 flex items-center">
+              <i class="fa fa-star text-primary mr-3"></i>
+              我的技能
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>UI/UX 设计</span>
+                  <span>90%</span>
+                </div>
+                <div class="h-2 rounded-full neumorphic-inset overflow-hidden">
+                  <div class="h-full bg-primary rounded-full progress-animation" style="width: 0%" data-width="90%"></div>
+                </div>
+              </div>
+              
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Web 开发</span>
+                  <span>75%</span>
+                </div>
+                <div class="h-2 rounded-full neumorphic-inset overflow-hidden">
+                  <div class="h-full bg-primary rounded-full progress-animation" style="width: 0%" data-width="75%"></div>
+                </div>
+              </div>
+              
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>摄影</span>
+                  <span>80%</span>
+                </div>
+                <div class="h-2 rounded-full neumorphic-inset overflow-hidden">
+                  <div class="h-full bg-primary rounded-full progress-animation" style="width: 0%" data-width="80%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      
+      <!-- 联系方式 -->
+<section id="contact" class="mb-20">
+  <h2 class="text-2xl md:text-3xl font-semibold mb-10 text-center">联系方式</h2>
+  
+  <div class="neumorphic rounded-3xl p-8 md:p-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="neumorphic-btn rounded-2xl p-6 flex flex-col items-center text-center hover:text-primary transition-colors">
+        <div class="w-16 h-16 rounded-full neumorphic-inset flex items-center justify-center mb-4">
+          <i class="fa fa-envelope text-2xl"></i>
+        </div>
+        <h3 class="font-medium mb-2">邮箱</h3>
+        <p><a href="mailto:i@halosb.com">你的邮箱@邮箱.com</a></p>
+      </div>
+      
+      <div class="neumorphic-btn rounded-2xl p-6 flex flex-col items-center text-center hover:text-primary transition-colors">
+        <div class="w-16 h-16 rounded-full neumorphic-inset flex items-center justify-center mb-4">
+          <i class="fa fa-github text-2xl"></i>
+        </div>
+        <h3 class="font-medium mb-2">GitHub</h3>
+        <p><a href="https://github.com/IZIOSCN" target="_blank">https://你的GitHub链接.com</a></p>
+      </div>
+      
+      <div class="neumorphic-btn rounded-2xl p-6 flex flex-col items-center text-center hover:text-primary transition-colors">
+        <div class="w-16 h-16 rounded-full neumorphic-inset flex items-center justify-center mb-4">
+          <i class="fa fa-map-marker text-2xl"></i>
+        </div>
+        <h3 class="font-medium mb-2">地址</h3>
+        <p>你的地址</p>
+      </div>
+    </div>
+    
+    <div class="mt-10">
+      <h3 class="text-xl font-medium mb-6 text-center">社交媒体</h3>
+      <div class="flex justify-center space-x-6">
+        <a href="#" class="neumorphic-btn w-14 h-14 rounded-full flex items-center justify-center text-xl hover:text-primary transition-colors" onclick="copyWechat()">
+          <i class="fa fa-weixin"></i>
+        </a>
+        <!-- <a href="#" class="neumorphic-btn w-14 h-14 rounded-full flex items-center justify-center text-xl hover:text-primary transition-colors">
+          <i class="fa fa-weibo"></i>
+        </a>
+        <a href="#" class="neumorphic-btn w-14 h-14 rounded-full flex items-center justify-center text-xl hover:text-primary transition-colors">
+          <i class="fa fa-instagram"></i>
+        </a> -->
+        <a href="https://你的github链接.com/" target="_blank" class="neumorphic-btn w-14 h-14 rounded-full flex items-center justify-center text-xl hover:text-primary transition-colors">
+          <i class="fa fa-github"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// 复制微信号并提示
+function copyWechat() {
+  const wechatId = "你的微信号";
+  navigator.clipboard.writeText(wechatId).then(() => {
+    // 显示提示信息
+    const tooltip = document.createElement('div');
+    tooltip.textContent = '已复制微信号: ' + wechatId;
+    tooltip.style.position = 'fixed';
+    tooltip.style.bottom = '20px';
+    tooltip.style.left = '50%';
+    tooltip.style.transform = 'translateX(-50%)';
+    tooltip.style.padding = '8px 16px';
+    tooltip.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+    tooltip.style.color = 'white';
+    tooltip.style.borderRadius = '4px';
+    tooltip.style.zIndex = '9999';
+    document.body.appendChild(tooltip);
+    
+    // 3秒后移除提示
+    setTimeout(() => {
+      tooltip.remove();
+    }, 3000);
+  }).catch(err => {
+    console.error('复制失败: ', err);
+  });
+}
+</script>
+
+
+      
+      <!-- 留言板 -->
+      <section id="messages" class="mb-10">
+        <h2 class="text-2xl md:text-3xl font-semibold mb-10 text-center">留言板</h2>
+        
+        <div class="neumorphic rounded-3xl p-8 md:p-12">
+          <!-- 留言表单 -->
+          <div class="mb-10">
+            <h3 class="text-xl font-medium mb-6">写下你的留言</h3>
+            <div class="space-y-4">
+              <div>
+                <label for="name" class="block mb-2 text-sm font-medium">昵称</label>
+                <input type="text" id="name" class="w-full px-4 py-3 rounded-xl neumorphic-inset bg-transparent focus:outline-none" placeholder="请输入你的昵称">
+              </div>
+              
+              <div>
+                <label for="message" class="block mb-2 text-sm font-medium">留言内容</label>
+                <textarea id="message" rows="4" class="w-full px-4 py-3 rounded-xl neumorphic-inset bg-transparent focus:outline-none resize-none" placeholder="请输入你的留言"></textarea>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">避免机器人,留言后缀需添加:?</p>
+              </div>
+              
+              <button id="submit-message" class="neumorphic-btn rounded-full px-8 py-3 font-medium text-primary hover:translate-y-[-2px] transition-all">
+                提交留言
+              </button>
+            </div>
+          </div>
+          
+          <!-- 留言列表 -->
+          <div>
+            <h3 class="text-xl font-medium mb-6">留言列表</h3>
+            <div id="messages-container" class="space-y-4 max-h-96 overflow-y-auto pr-2 neumorphic-inset rounded-xl p-4">
+              <!-- 留言将通过JavaScript动态添加 -->
+              <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+                还没有留言，快来成为第一个留言的人吧！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 音乐播放器 -->
+    <meting-js
+        server="netease"
+        type="playlist"
+        id="13789363449"
+        fixed="true"
+        mini="true"
+        order="random"
+        loop="all"
+        preload="auto"
+        list-folded="false">
+    </meting-js>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/meting@2.0.1/dist/Meting.min.js"></script>
+
+  <!-- 页脚 -->
+<footer class="py-8 px-6 md:px-12 border-t border-gray-200 dark:border-gray-700 relative z-10">
+  <div class="max-w-7xl mx-auto text-center">
+    <p class="text-gray-500 dark:text-gray-400">© 2025 <a href="https://halosb.com" class="hover:underline" target="_blank" rel="noopener noreferrer">知栖小筑</a>. 保留所有权利.</p>
+    <p class="text-gray-400 dark:text-gray-500 text-sm mt-2">本页面已开源,代码已上传至<a href="https://github.com/IZIOSCN/mhome" class="hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+
+  </div>
+</footer>
+<script>
+
+    // 导航栏滚动效果
+    function setupNavbarScroll() {
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('neumorphic', 'bg-light/90', 'dark:bg-darkLight/90', 'backdrop-blur-sm');
+          navbar.classList.remove('py-4');
+          navbar.classList.add('py-2');
+        } else {
+          navbar.classList.remove('neumorphic', 'bg-light/90', 'dark:bg-darkLight/90', 'backdrop-blur-sm');
+          navbar.classList.add('py-4');
+          navbar.classList.remove('py-2');
+        }
+      });
+    }
+    
+    // 移动端菜单切换
+    function setupMobileMenu() {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+    
+    // 平滑滚动
+    function setupSmoothScroll() {
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 100,
+              behavior: 'smooth'
+            });
+            
+            // 关闭移动菜单
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+              mobileMenu.classList.add('hidden');
+            }
+          }
+        });
+      });
+    }
+    
+    // 时钟功能
+    function setupClock() {
+      function updateClock() {
+        const now = new Date();
+        
+        // 时间
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        
+        // 日期
+        const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        const weekday = weekdays[now.getDay()];
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        document.getElementById('date').textContent = `${weekday}, ${year}年${month}月${day}日`;
+      }
+      
+      // 初始化时钟
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+    
+    // 技能进度条动画
+    function animateProgressBars() {
+      const progressBars = document.querySelectorAll('.progress-animation');
+      progressBars.forEach(bar => {
+        const width = bar.getAttribute('data-width');
+        setTimeout(() => {
+          bar.style.width = width;
+        }, 300);
+      });
+    }
+    
+    // 监听元素进入视口
+    function setupIntersectionObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('slide-in');
+            observer.unobserve(entry.target);
+            
+            // 如果是技能区域，触发进度条动画
+            if (entry.target.id === 'about') {
+              animateProgressBars();
+            }
+          }
+        });
+      }, { threshold: 0.1 });
+      
+      // 观察所有主要区域
+      document.querySelectorAll('section').forEach(section => {
+        observer.observe(section);
+      });
+    }
+    
+    // 格式化时长（毫秒转mm:ss）
+    function formatDuration(durationMs) {
+      if (!durationMs) return '00:00';
+      
+      // 转换为秒
+      const totalSeconds = Math.floor(durationMs / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      
+      return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    // 显示通知
+    function showNotification(message) {
+      // 创建通知元素
+      const notification = document.createElement('div');
+      notification.className = 'fixed bottom-6 right-6 neumorphic rounded-xl px-6 py-3 bg-primary text-white z-50 fade-in';
+      notification.textContent = message;
+      
+      // 添加到页面
+      document.body.appendChild(notification);
+      
+      // 3秒后移除
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 500);
+      }, 3000);
+    }
+    
+    // 留言板功能
+    function setupMessageBoard() {
+      const nameInput = document.getElementById('name');
+      const messageInput = document.getElementById('message');
+      const submitBtn = document.getElementById('submit-message');
+      const messagesContainer = document.getElementById('messages-container');
+
+      // 从liuyan.json文件加载留言
+      function loadMessages() {
+        fetch('liuyan.json')
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('加载留言失败');
+            }
+            return response.json();
+          })
+          .then(messages => {
+            renderMessages(messages || []);
+          })
+          .catch(error => {
+            console.error('加载留言失败:', error);
+            // 如果文件不存在或加载失败，显示空状态
+            renderMessages([]);
+          });
+      }
+
+      // 渲染留言
+      function renderMessages(messages) {
+        if (messages.length === 0) {
+          messagesContainer.innerHTML = `
+            <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+              还没有留言，快来成为第一个留言的人吧！
+            </div>
+          `;
+          return;
+        }
+
+        messagesContainer.innerHTML = '';
+
+        // 按时间倒序排列（最新的在前面）
+        messages.reverse().forEach(msg => {
+          const messageElement = document.createElement('div');
+          messageElement.className = 'neumorphic-btn rounded-xl p-4 hover:bg-primary/5 transition-colors';
+
+          const date = new Date(msg.timestamp);
+          const formattedDate = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+
+          messageElement.innerHTML = `
+            <div class="flex justify-between items-start mb-2">
+              <h4 class="font-medium text-primary">${msg.name}</h4>
+              <span class="text-xs text-gray-500 dark:text-gray-400">${formattedDate}</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300">${msg.content}</p>
+          `;
+
+          messagesContainer.appendChild(messageElement);
+        });
+      }
+
+      // 提交留言
+      function submitMessage() {
+        const name = nameInput.value.trim();
+        let message = messageInput.value.trim();
+
+        if (!name || !message) {
+          showNotification('请输入昵称和留言内容');
+          return;
+        }
+
+        // 检查留言是否包含":?"后缀
+        if (!message.endsWith(':?')) {
+          showNotification('留言必须以 ":?" 结尾才能发布');
+          return;
+        }
+
+        // 移除后缀
+        message = message.slice(0, -2);
+
+        // 创建留言对象
+        const newMessage = {
+          name,
+          content: message,
+          timestamp: new Date().getTime()
+        };
+
+        // 发送请求保存留言
+        fetch('/save-message', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(newMessage)
+        })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('保存留言失败');
+            }
+            return response.json();
+          })
+          .then(data => {
+            // 重新加载留言
+            loadMessages();
+
+            // 清空输入框
+            nameInput.value = '';
+            messageInput.value = '';
+
+            // 显示成功通知
+            showNotification('留言发布成功');
+
+            // 滚动到留言板顶部
+            messagesContainer.scrollTop = 0;
+          })
+          .catch(error => {
+            console.error('保存留言失败:', error);
+            showNotification('保存留言失败，请确保服务器已启动');
+          });
+      }
+
+      // 绑定事件
+      submitBtn.addEventListener('click', submitMessage);
+
+      // 支持按Enter提交，Shift+Enter换行
+      messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          submitBtn.click();
+        }
+      });
+
+      // 初始加载
+      loadMessages();
+    }
+    
+    // 初始化页面
+      window.addEventListener('load', () => {
+        setupNavbarScroll();
+        setupMobileMenu();
+        setupSmoothScroll();
+        setupClock();
+        setupIntersectionObserver();
+        setupMessageBoard();
+        
+        // 触发一次滚动事件以正确设置导航栏样式
+        window.dispatchEvent(new Event('scroll'));
+      });
+  </script>
+</body>
+</html>
